@@ -1,0 +1,7 @@
+const sections={'Mouvement':'mouvement','Programme':'programme','Équipe':'equipe','Actualités':'actualites','Événements':'evenements'};
+const $=s=>document.querySelector(s);
+async function api(path,options={}){const r=await fetch(path,{...options,headers:{'Content-Type':'application/json',...options.headers}});const d=await r.json();if(!r.ok)throw Error(d.error||'Erreur');return d;}
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+async function load(){try{const posts=await api('/api/posts');for(const [cat,id] of Object.entries(sections)){const root=$('#'+id+'-list');root.replaceChildren();const items=posts.filter(p=>p.category===cat);if(!items.length){root.append(el('p','Aucune publication pour le moment.','empty'));continue;}for(const p of items){const c=el('article',undefined,'card');c.append(el('h3',p.title),el('p',p.content));root.append(c);}}}catch(e){document.querySelectorAll('.cards').forEach(x=>x.textContent='Impossible de charger les publications.');}}
+$('#menu').onclick=()=>$('#nav').classList.toggle('open');document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>$('#nav').classList.remove('open'));
+$('#apply').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;try{await api('/api/apply',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(f)))});f.reset();$('#apply-status').textContent='Demande envoyée.';}catch(err){$('#apply-status').textContent=err.message;}};load();
