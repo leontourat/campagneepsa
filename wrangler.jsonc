@@ -2,6 +2,16 @@
   "name": "campagneepsa",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  "d1_databases": [{ "binding": "DB", "database_name": "epsa-db", "database_id": "b6e0ba3f-e09b-4517-9fc7-88d8aea42649" }]
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "epsa-db",
+      "database_id": "b6e0ba3f-e09b-4517-9fc7-88d8aea42649"
+    }
+  ]
 }
