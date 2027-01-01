@@ -11,7 +11,7 @@ async function authorized(request,env) {
 }
 export default { async fetch(request,env) {
   const url=new URL(request.url), p=url.pathname, method=request.method;
-  if(!p.startsWith('/api/')) return env.ASSETS.fetch(request);
+  if(!p.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Liaison ASSETS manquante : déployer avec Wrangler.',{status:503});
   try {
     if(p==='/api/posts' && method==='GET') {
       const r=await env.DB.prepare('SELECT * FROM posts ORDER BY id DESC LIMIT 200').all(); return json(r.results);
@@ -25,7 +25,7 @@ export default { async fetch(request,env) {
       if(!await authorized(request,env)) return json({error:'Accès refusé.'},401);
       if(p==='/api/admin/login' && method==='POST') return json({ok:true});
       if(p==='/api/admin/posts' && method==='POST') {
-        const b=await request.json(),category=clean(b.category,30),title=clean(b.title,120),content=clean(b.content,10000);
+        const b=await request.json(),category=clean(b.category,30),title=clean(b.title,120),content=clean(b.content,800000);
         if(!categories.includes(category)||!title||!content) return json({error:'Champs invalides.'},400);
         await env.DB.prepare('INSERT INTO posts(category,title,content) VALUES(?,?,?)').bind(category,title,content).run(); return json({ok:true});
       }
