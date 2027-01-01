@@ -31,6 +31,13 @@ export default { async fetch(request,env) {
       }
       if(p==='/api/admin/applications' && method==='GET') return json((await env.DB.prepare('SELECT * FROM applications ORDER BY id DESC LIMIT 200').all()).results);
       const m=p.match(/^\/api\/admin\/(posts|applications)\/(\d+)$/);
+      if(m && m[1]==='posts' && method==='PATCH') {
+        const b=await request.json(),category=clean(b.category,30),title=clean(b.title,120),content=clean(b.content,800000);
+        if(!categories.includes(category)||!title||!content) return json({error:'Champs invalides.'},400);
+        const result=await env.DB.prepare('UPDATE posts SET category=?, title=?, content=? WHERE id=?').bind(category,title,content,Number(m[2])).run();
+        if(!result.meta.changes) return json({error:'Publication introuvable.'},404);
+        return json({ok:true});
+      }
       if(m && method==='DELETE') { await env.DB.prepare(`DELETE FROM ${m[1]} WHERE id=?`).bind(Number(m[2])).run(); return json({ok:true}); }
       if(m && m[1]==='applications' && method==='PATCH') {
         const b=await request.json(); if(!['Nouveau','Accepté','Refusé'].includes(b.status)) return json({error:'Statut invalide.'},400);
